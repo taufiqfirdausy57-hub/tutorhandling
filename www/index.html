@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyTask Planner</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">MT</div>
+        <div>
+          <h1>MyTask Planner</h1>
+          <p class="subtitle">Plan Smarter. Stay Focused.</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="toggleInspectorBtn" class="btn btn-ghost" title="Toggle Live Event Inspector">
+          <span class="dot-live"></span>
+          <span>Live Events</span>
+          <span id="eventCountBadge" class="badge">0</span>
+        </button>
+        <button id="themeToggleBtn" class="btn btn-icon" title="Toggle Dark/Light Theme" aria-label="Toggle theme">
+          <span id="themeIcon">☀️</span>
+        </button>
+        <button id="openCreateModalBtn" class="btn btn-primary">
+          <span>+ New Task</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <!-- Primary Workspace -->
+      <section class="workspace">
+        <!-- Bento Stats -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Total Tasks</span>
+            <strong id="statTotal" class="stat-value">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Pending</span>
+            <strong id="statPending" class="stat-value accent-amber">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Completed</span>
+            <strong id="statCompleted" class="stat-value accent-green">0</strong>
+          </div>
+          <div class="stat-card stat-progress-card">
+            <div class="stat-row">
+              <span class="stat-label">Progress</span>
+              <strong id="statPercent" class="stat-percent">0%</strong>
+            </div>
+            <div class="progress-track">
+              <div id="progressBar" class="progress-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+>
+        <div class="toolbar">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="Search tasks by title or notes..."
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="filter-pills" role="tablist" aria-label="Task filters">
+            <button class="pill active" data-filter="all">All</button>
+            <button class="pill" data-filter="pending">Pending</button>
+            <button class="pill" data-filter="completed">Completed</button>
+            <button class="pill" data-filter="high">High Priority</button>
+          </div>
+        </div>
+
+        <div id="taskList" class="task-list"></div>
+
+        <div id="emptyState" class="empty-state hidden">
+          <div class="empty-icon">📋</div>
+          <h3>No tasks found</h3>
+          <p>Try adjusting your filter or create a new task to get started.</p>
+          <button id="emptyCreateBtn" class="btn btn-primary">+ Create Task</button>
+        </div>
+      </section>
+
+      <aside id="detailsPanel" class="details-panel hidden">
+        <div class="panel-header">
+          <h2>Task Details</h2>
+          <button id="closeDetailsBtn" class="btn btn-icon" aria-label="Close details">✕</button>
+        </div>
+
+        <div id="detailsContent" class="details-content">
+          <div class="detail-badges">
+            <span id="detailPriority" class="priority-badge">Medium</span>
+            <span id="detailStatus" class="status-badge">Pending</span>
+          </div>
+
+          <h3 id="detailTitle" class="detail-title">Task Title</h3>
+          <p id="detailDue" class="detail-meta">Due: —</p>
+
+          <div class="detail-section">
+            <h4>Notes</h4>
+            <p id="detailNotes" class="detail-notes">No additional notes.</p>
+          </div>
+
+          <div class="detail-actions">
+            <button id="detailToggleBtn" class="btn btn-secondary">Mark Complete</button>
+            <button id="detailEditBtn" class="btn btn-primary">Edit Task</button>
+            <button id="detailDeleteBtn" class="btn btn-danger">Delete</button>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <aside id="inspectorDrawer" class="inspector-drawer">
+    <div class="inspector-header">
+      <div>
+        <h3>Live Event Inspector</h3>
+        <p>Trigger → Listener → Response</p>
+      </div>
+      <div class="inspector-actions">
+        <button id="clearLogsBtn" class="btn btn-ghost btn-sm">Clear</button>
+        <button id="closeInspectorBtn" class="btn btn-icon" aria-label="Close inspector">✕</button>
+      </div>
+    </div>
+    <div id="eventLogList" class="event-log-list">
+      <div class="log-empty">Interact with the app to see live event cycles here.</div>
+    </div>
+  </aside>
+
+  <!-- Create / Edit Task Modal -->
+  <div id="taskModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modalTitle">New Task</h2>
+        <button id="closeModalBtn" class="btn btn-icon" aria-label="Close modal">✕</button>
+      </div>
+
+      <form id="taskForm" novalidate>
+        <div class="form-group">
+          <label for="taskTitleInput">Task Title <span class="required">*</span></label>
+          <input
+            type="text"
+            id="taskTitleInput"
+            maxlength="80"
+            placeholder="e.g., Prepare presentation slides"
+            autocomplete="off"
+          />
+          <div class="field-meta">
+            <span id="titleError" class="error-text"></span>
+            <span id="titleCharCount" class="char-count">0/80</span>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="taskPriorityInput">Priority</label>
+            <select id="taskPriorityInput">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="taskDueInput">Due Date</label>
+            <input type="date" id="taskDueInput" />
+            <span id="dueWarning" class="warning-text"></span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="taskNotesInput">Notes (optional)</label>
+          <textarea
+            id="taskNotesInput"
+            rows="3"
+            maxlength="300"
+            placeholder="Add context, links, or checklist details..."
+          ></textarea>
+          <div class="field-meta">
+            <span></span>
+            <span id="notesCharCount" class="char-count">0/300</span>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancelModalBtn" class="btn btn-ghost">Cancel</button>
+          <button type="submit" id="saveTaskBtn" class="btn btn-primary" disabled>Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
